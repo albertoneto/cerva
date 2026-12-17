@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cerva · contador de cervejas</title>
+  <meta name="description" content="Conta as cervejas da mesa no bar e já faz a conta, com os 10% do garçom.">
+  <meta name="theme-color" content="#14110d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cerva">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <h1 class="brand">
+        <img src="icons/icon.svg" alt="" width="32" height="32">
+        cerva
+      </h1>
+      <button id="share" class="icon-btn" type="button" aria-label="Compartilhar a conta" title="Compartilhar a conta">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </header>
+
+    <section id="view-now" class="view">
+      <div class="hero">
+        <div class="hero-label">cervejas na mesa</div>
+        <div id="total" class="hero-count">0</div>
+        <div id="meta" class="hero-meta">Toca no + quando a primeira chegar</div>
+      </div>
+
+      <ul id="people" class="people" aria-label="Pessoas na mesa"></ul>
+      <button id="add-person" class="btn dashed" type="button">+ Adicionar pessoa</button>
+
+      <section class="card bill" aria-label="Conta">
+        <label class="row">
+          <span>Preço da cerveja</span>
+          <span class="money">
+            <span aria-hidden="true">R$</span>
+            <input id="price" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" aria-label="Preço da cerveja em reais">
+          </span>
+        </label>
+        <label class="row">
+          <span>10% do garçom</span>
+          <input id="service" class="switch" type="checkbox" role="switch">
+        </label>
+        <label class="row">
+          <span>Lembrete de água <small>a cada 3</small></span>
+          <input id="water" class="switch" type="checkbox" role="switch">
+        </label>
+        <div class="row total-row">
+          <span>Total da conta</span>
+          <strong id="bill-total">R$ 0,00</strong>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button id="undo" class="btn ghost" type="button">↶ Desfazer</button>
+        <button id="close" class="btn primary" type="button">Fechar a conta</button>
+      </div>
+    </section>
+
+    <section id="view-history" class="view" hidden>
+      <h2 class="section-title">Histórico</h2>
+      <p id="history-summary" class="muted"></p>
+      <ul id="history" class="history"></ul>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Telas">
+    <button class="tab active" type="button" data-view="now" aria-current="page">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 7h10l-1 13a1.5 1.5 0 0 1-1.5 1.4h-5A1.5 1.5 0 0 1 7 20zM16 10h1.5a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1-2.5 2.5H16M6 7a2.5 2.5 0 0 1 2-3 3 3 0 0 1 5 0 2.5 2.5 0 0 1 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Agora
+    </button>
+    <button class="tab" type="button" data-view="history">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Histórico
+    </button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="dlg">
+    <form method="dialog">
+      <h2 id="dlg-title"></h2>
+      <p id="dlg-text"></p>
+      <input id="dlg-input" type="text" maxlength="24" autocomplete="off" enterkeyhint="done">
+      <div class="dlg-actions">
+        <!-- O OK vem primeiro no DOM pra ser o botão do Enter; a ordem visual é pelo CSS. -->
+        <button id="dlg-ok" class="btn primary" value="ok">OK</button>
+        <button id="dlg-extra" class="btn danger-ghost" value="extra" formnovalidate>Remover</button>
+        <button id="dlg-cancel" class="btn ghost" value="cancel" formnovalidate>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
