@@ -68,6 +68,22 @@ main {
 }
 .brand img { border-radius: 9px; }
 
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--amber), var(--amber-2));
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 6px 18px -8px rgba(255, 184, 28, .7);
+}
+.pill-btn:active { transform: scale(.96); }
+
 .icon-btn {
   display: grid;
   place-items: center;
@@ -410,7 +426,7 @@ dialog p { margin: 0 0 4px; color: var(--muted); }
   font-size: 18px;
 }
 #dlg-input:focus { outline: 2px solid var(--amber); outline-offset: 0; }
-.dlg-actions { display: flex; gap: 8px; margin-top: 18px; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .dlg-actions .btn { min-height: 48px; }
 #dlg-extra { order: 0; margin-right: auto; }
 #dlg-cancel { order: 1; margin-left: auto; }

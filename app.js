@@ -234,6 +234,7 @@
       dlgEls.extra.hidden = !opts.extra;
       dlgEls.extra.textContent = opts.extra || '';
       dlgEls.cancel.textContent = opts.cancel || 'Cancelar';
+      dlgEls.cancel.hidden = opts.cancel === null;
       dlg.returnValue = '';
       dlg.addEventListener(
         'close',
@@ -451,6 +452,66 @@
     });
     window.scrollTo(0, 0);
   }
+
+  // ---------- Instalar na tela inicial ----------
+
+  const installBtn = $('#install');
+  const ua = navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
+  const isAndroidFirefox = /Android/.test(ua) && /Firefox/.test(ua);
+  const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let installEvent = null; // o pedido de instalação que o navegador guardou pra gente
+  let installSeen = false;
+
+  function updateInstallBtn() {
+    installBtn.hidden = isStandalone() || !(installEvent || installSeen || isIOS || isAndroidFirefox);
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installEvent = e;
+    installSeen = true;
+    updateInstallBtn();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installEvent = null;
+    installSeen = false;
+    installBtn.hidden = true;
+    toast('Pronto! O Cerva tá na tela inicial');
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (installEvent) {
+      const e = installEvent;
+      installEvent = null; // cada pedido só pode ser usado uma vez
+      try {
+        await e.prompt();
+        await e.userChoice;
+      } catch (_) {
+        // navegador recusou abrir de novo; o próximo clique mostra o passo a passo
+      }
+      updateInstallBtn();
+      return;
+    }
+    if (isIOS) {
+      await ask({
+        title: 'Instalar no iPhone',
+        text: 'Toca no botão de compartilhar do navegador (o quadrado com a setinha pra cima) e depois em “Adicionar à Tela de Início”.',
+        ok: 'Entendi',
+        cancel: null,
+      });
+    } else {
+      await ask({
+        title: 'Instalar o app',
+        text: 'Abre o menu do navegador (⋮) e toca em “Instalar app” ou “Adicionar à tela inicial”.',
+        ok: 'Entendi',
+        cancel: null,
+      });
+    }
+  });
+
+  updateInstallBtn();
 
   // ---------- Eventos ----------
 

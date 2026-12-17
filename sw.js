@@ -1,6 +1,6 @@
 // Guarda o app no aparelho pra abrir sem internet (sinal de bar é sempre ruim).
 // Ao mudar qualquer arquivo do app, suba a versão abaixo.
-const CACHE = 'cerva-v1';
+const CACHE = 'cerva-v2';
 const ASSETS = [
   './',
   './index.html',

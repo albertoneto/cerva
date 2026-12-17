@@ -4,7 +4,7 @@ Contador de cervejas pra mesa do bar: um botão de **+** por pessoa, a conta já
 
 **App:** https://albertoneto.github.io/cerva/
 
-- Funciona offline depois do primeiro acesso e dá pra instalar na tela inicial do celular ("Adicionar à tela de início").
+- Funciona offline depois do primeiro acesso. O botão **Instalar** no topo põe o app na tela inicial (no iPhone ele mostra o passo a passo).
 - Os dados ficam só no aparelho (`localStorage`), sem login e sem servidor.
 - **Compartilhar** monta o resumo da conta pra mandar no grupo.
 - Lembrete de água a cada 3 cervejas (dá pra desligar).
