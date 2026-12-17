@@ -458,26 +458,52 @@
   const installBtn = $('#install');
   const ua = navigator.userAgent;
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
-  const isAndroidFirefox = /Android/.test(ua) && /Firefox/.test(ua);
-  const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isAndroid = /Android/.test(ua);
+  const isStandalone = () =>
+    matchMedia('(display-mode: standalone)').matches ||
+    matchMedia('(display-mode: fullscreen)').matches ||
+    navigator.standalone === true;
   let installEvent = null; // o pedido de instalação que o navegador guardou pra gente
-  let installSeen = false;
 
+  // Aparece sempre que o app não está aberto pela tela inicial. Se o navegador
+  // não oferecer a instalação (aba dentro de outro app, iPhone, etc.), o clique
+  // mostra o passo a passo.
   function updateInstallBtn() {
-    installBtn.hidden = isStandalone() || !(installEvent || installSeen || isIOS || isAndroidFirefox);
+    installBtn.hidden = isStandalone();
+  }
+
+  function installSteps() {
+    if (isIOS) {
+      return {
+        title: 'Instalar no iPhone',
+        text: 'Toca no botão de compartilhar do navegador (o quadrado com a setinha pra cima) e depois em “Adicionar à Tela de Início”.',
+      };
+    }
+    if (isAndroid && /SamsungBrowser/.test(ua)) {
+      return {
+        title: 'Instalar no celular',
+        text: 'Toca no menu (☰) embaixo, depois em “Adicionar página a” → “Tela inicial”.',
+      };
+    }
+    if (isAndroid) {
+      return {
+        title: 'Instalar no celular',
+        text: 'Toca nos ⋮ no canto de cima e depois em “Adicionar à tela inicial” (ou “Instalar app”). Se o link abriu dentro de outro app e essa opção não aparece, toca antes em “Abrir no Chrome”.',
+      };
+    }
+    return {
+      title: 'Instalar no computador',
+      text: 'No Chrome ou no Edge, clica no ícone de instalar na barra de endereço (ou no menu ⋮ → “Instalar Cerva”). No Safari do Mac: Arquivo → Adicionar ao Dock.',
+    };
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installEvent = e;
-    installSeen = true;
-    updateInstallBtn();
   });
 
   window.addEventListener('appinstalled', () => {
     installEvent = null;
-    installSeen = false;
-    installBtn.hidden = true;
     toast('Pronto! O Cerva tá na tela inicial');
   });
 
@@ -494,21 +520,7 @@
       updateInstallBtn();
       return;
     }
-    if (isIOS) {
-      await ask({
-        title: 'Instalar no iPhone',
-        text: 'Toca no botão de compartilhar do navegador (o quadrado com a setinha pra cima) e depois em “Adicionar à Tela de Início”.',
-        ok: 'Entendi',
-        cancel: null,
-      });
-    } else {
-      await ask({
-        title: 'Instalar o app',
-        text: 'Abre o menu do navegador (⋮) e toca em “Instalar app” ou “Adicionar à tela inicial”.',
-        ok: 'Entendi',
-        cancel: null,
-      });
-    }
+    await ask({ ...installSteps(), ok: 'Entendi', cancel: null });
   });
 
   updateInstallBtn();
@@ -579,6 +591,13 @@
   checkStale();
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
